@@ -24,14 +24,31 @@ For oracle-backed training work, see [training dataset V2](docs/training-dataset
 
 ## Development
 
-The repository uses the stable Rust toolchain with Rust 1.88 as its declared minimum supported
-version.
+Builds use the exact toolchain pinned in `rust-toolchain.toml` (Rust 1.96.0; the Docker build
+stage uses the matching `rust:1.96.0-bookworm`). `Cargo.toml` still declares Rust 1.88 as the
+minimum supported version.
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features --locked -- -D warnings
 cargo test --all-targets --all-features --locked
 ```
+
+### Container image
+
+`ghcr.io/s-idd/dcgaimodel` is published for linux/amd64 and linux/arm64 by
+`.github/workflows/publish-image.yml` (tags `sha-<7>`, `main` for WEEK1, the version on `v*` tags).
+The image runs `serve-shadow-inference --artifact-root /app --bind 0.0.0.0:8080` as a non-root
+user, works with a read-only root filesystem, and its `HEALTHCHECK` is the binary's own
+`dcgaimodel healthcheck [--url http://127.0.0.1:8080/health/ready]` (exit 0 on HTTP 200, else 1).
+
+```bash
+docker build -t dcgaimodel:local .
+scripts/ci/smoke-image.sh dcgaimodel:local --out smoke-response.json
+```
+
+The smoke script checks readiness, Docker health and a fixed prediction. CI runs it on both
+architectures and compares the two responses (labels identical, probabilities within 1e-12).
 
 The optional oracle-backed workflows require a separately built and hash-pinned checkout of
 [`S-idd/data-contract-governance`](https://github.com/S-idd/data-contract-governance). Generated
