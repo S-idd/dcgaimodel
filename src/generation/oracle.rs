@@ -2,7 +2,7 @@ use crate::models::{
     FIELD_REMOVED_SEVERITY_AUDIT_FIXTURE_FILE_NAME, FIELD_REMOVED_SEVERITY_AUDIT_FIXTURE_SHA256,
     OracleCompatibilityMode,
 };
-use sha2::{Digest, Sha256};
+use crate::utils::sha256_hex;
 use std::error::Error;
 use std::fmt;
 use std::fs;
@@ -169,7 +169,7 @@ impl PinnedOracle {
             fs::read(&config.policy_packs_path).map_err(|error| GeneratorError::Io {
                 message: error.to_string(),
             })?;
-        let policy_packs_sha256 = format!("{:x}", Sha256::digest(policy_contents));
+        let policy_packs_sha256 = sha256_hex(policy_contents);
         validate_policy_scope(
             &config.policy_packs_path,
             &policy_packs_sha256,
@@ -177,7 +177,7 @@ impl PinnedOracle {
         )?;
         Ok(Self {
             config,
-            jar_sha256: format!("{:x}", Sha256::digest(jar_contents)),
+            jar_sha256: sha256_hex(jar_contents),
             policy_packs_sha256,
         })
     }

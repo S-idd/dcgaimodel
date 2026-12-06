@@ -10,8 +10,8 @@ use super::{
     PinnedOracle, candidates_for_schema, canonical_pair_fingerprint,
 };
 use crate::models::{OracleCompatibilityMode, PreparedDcgDataset};
+use crate::utils::sha256_hex;
 use serde::Serialize;
-use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -855,11 +855,11 @@ fn verify_hash(path: &Path, expected: &str, field: &'static str) -> Result<(), G
 
 fn file_sha256(path: &Path) -> Result<String, GeneratorError> {
     let bytes = fs::read(path).map_err(io_error)?;
-    Ok(format!("{:x}", Sha256::digest(bytes)))
+    Ok(sha256_hex(bytes))
 }
 
 fn sha256_text(value: &str) -> String {
-    format!("{:x}", Sha256::digest(value.as_bytes()))
+    sha256_hex(value.as_bytes())
 }
 
 fn io_error(error: std::io::Error) -> GeneratorError {

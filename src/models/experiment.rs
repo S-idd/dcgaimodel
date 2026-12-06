@@ -21,8 +21,8 @@ use crate::features::{
 use crate::nn::Sgd;
 use crate::prediction::PredictionKind;
 use crate::training::TrainingConfig;
+use crate::utils::sha256_hex;
 use serde::Serialize;
-use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -745,7 +745,7 @@ pub fn run_binary_three_seed_experiment(
             training_loss,
             validation_loss,
             model_artifact: format!("models/{model_name}"),
-            model_sha256: format!("{:x}", Sha256::digest(&model_bytes)),
+            model_sha256: sha256_hex(&model_bytes),
         });
     }
     let mean_test_accuracy = seed_runs
