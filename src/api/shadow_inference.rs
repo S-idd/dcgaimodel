@@ -2,6 +2,7 @@ use crate::features::{
     ApprovedPolicyContexts, DCG_FEATURE_V6_VERSION, SchemaChangeFeatureV6Extractor,
 };
 use crate::models::{CompatibilityLabel, ThreeWayModelArtifact};
+use crate::utils::sha256_hex;
 use axum::Router;
 use axum::extract::{Json, State, rejection::JsonRejection};
 use axum::http::StatusCode;
@@ -9,7 +10,6 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
@@ -369,7 +369,7 @@ fn verify_artifact_identity(
 fn read_verified(path: &Path, expected_sha256: &str) -> Result<Vec<u8>, String> {
     let bytes = fs::read(path)
         .map_err(|error| format!("could not read frozen artifact {}: {error}", path.display()))?;
-    let actual = format!("{:x}", Sha256::digest(&bytes));
+    let actual = sha256_hex(&bytes);
     if actual != expected_sha256 {
         return Err(format!(
             "frozen artifact {} has SHA-256 {actual}, expected {expected_sha256}",
