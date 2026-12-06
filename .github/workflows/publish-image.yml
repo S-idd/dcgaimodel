@@ -1,0 +1,295 @@
+name: Publish image
+
+# Builds ghcr.io/s-idd/dcgaimodel for linux/amd64 and linux/arm64 on native runners (no QEMU).
+#   pull_request:      build each arch with load: true and smoke-test it. Nothing is pushed.
+#   push WEEK1 / v* tag
+#   workflow_dispatch: build and smoke-test each arch, push it by digest, then the merge job creates
+#                      the multi-arch manifest with `docker buildx imagetools create`.
+# Every run also compares the amd64 and arm64 smoke predictions (labels identical, probabilities
+# within 1e-12); the manifest is only published when that parity check passes.
+# Tags: sha-<7 char sha> always; `main` on pushes to WEEK1 (this repo's default branch, tagged
+# `main` so all three demo images share one tag convention); the version (for example 1.2.3) on
+# v* tags.
+
+on:
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - "src/**"
+      - "data/inference/frozen-v9/**"
+      - "data/experiments/v9-multiclass-cpu-100e/models/**"
+      - "data/external/kubernetes-openapi-v1/scored-accepted-v1/**"
+      - "scripts/ci/**"
+      - ".github/workflows/publish-image.yml"
+  push:
+    branches:
+      - WEEK1
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/s-idd/dcgaimodel
+
+jobs:
+  build-pr:
+    name: Build + smoke (${{ matrix.arch }})
+    if: github.event_name == 'pull_request'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+            arch: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            arch: arm64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          labels: |
+            org.opencontainers.image.title=dcgaimodel
+
+      - name: Build (load, no push)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          platforms: ${{ matrix.platform }}
+          load: true
+          push: false
+          tags: dcgaimodel-smoke:${{ matrix.arch }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=dcgaimodel-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=dcgaimodel-${{ matrix.arch }}
+
+      - name: Smoke test
+        run: bash scripts/ci/smoke-image.sh "dcgaimodel-smoke:${{ matrix.arch }}" --out "${RUNNER_TEMP}/smoke/${{ matrix.arch }}.json"
+
+      - name: Upload smoke response
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-response-${{ matrix.arch }}
+          path: ${{ runner.temp }}/smoke/${{ matrix.arch }}.json
+          if-no-files-found: error
+          retention-days: 7
+
+  build-push:
+    name: Build + smoke + push (${{ matrix.arch }})
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            runner: ubuntu-24.04
+            arch: amd64
+          - platform: linux/arm64
+            runner: ubuntu-24.04-arm
+            arch: arm64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: |
+            latest=false
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/WEEK1' }}
+            type=semver,pattern={{version}}
+          labels: |
+            org.opencontainers.image.title=dcgaimodel
+
+      - name: Build (load) for smoke test
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          platforms: ${{ matrix.platform }}
+          load: true
+          push: false
+          tags: dcgaimodel-smoke:${{ matrix.arch }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=dcgaimodel-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=dcgaimodel-${{ matrix.arch }}
+
+      - name: Smoke test
+        run: bash scripts/ci/smoke-image.sh "dcgaimodel-smoke:${{ matrix.arch }}" --out "${RUNNER_TEMP}/smoke/${{ matrix.arch }}.json"
+
+      - name: Upload smoke response
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-response-${{ matrix.arch }}
+          path: ${{ runner.temp }}/smoke/${{ matrix.arch }}.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Push by digest
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile
+          platforms: ${{ matrix.platform }}
+          labels: ${{ steps.meta.outputs.labels }}
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=dcgaimodel-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=dcgaimodel-${{ matrix.arch }}
+
+      - name: Export digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/digests"
+          touch "${RUNNER_TEMP}/digests/${DIGEST#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v7
+        with:
+          name: digests-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  parity:
+    name: Cross-arch prediction parity
+    needs: [build-pr, build-push]
+    # One of the two build jobs is always skipped; run when the other one succeeded.
+    if: >-
+      !cancelled() &&
+      (needs.build-pr.result == 'success' || needs.build-push.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+
+      - name: Download smoke responses
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/smoke
+          pattern: smoke-response-*
+          merge-multiple: true
+
+      - name: Compare amd64 and arm64 predictions
+        run: python3 scripts/ci/compare-predictions.py "${RUNNER_TEMP}/smoke/amd64.json" "${RUNNER_TEMP}/smoke/arm64.json" --tolerance 1e-12
+
+  merge:
+    name: Publish multi-arch image
+    needs: [build-push, parity]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v8
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        env:
+          DOCKER_METADATA_ANNOTATIONS_LEVELS: index
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: |
+            latest=false
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/WEEK1' }}
+            type=semver,pattern={{version}}
+          labels: |
+            org.opencontainers.image.title=dcgaimodel
+          annotations: |
+            org.opencontainers.image.title=dcgaimodel
+
+      - name: Create multi-arch manifest
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          set -euo pipefail
+          args=()
+          while IFS= read -r tag; do
+            args+=(--tag "$tag")
+          done < <(jq -r '.tags[]' <<<"$DOCKER_METADATA_OUTPUT_JSON")
+          while IFS= read -r annotation; do
+            args+=(--annotation "$annotation")
+          done < <(jq -r '.annotations[]' <<<"$DOCKER_METADATA_OUTPUT_JSON")
+          refs=()
+          for digest in *; do
+            refs+=("${IMAGE}@sha256:${digest}")
+          done
+          if [ "${#refs[@]}" -ne 2 ]; then
+            echo "Expected 2 per-arch digests for ${IMAGE}, found ${#refs[@]}" >&2
+            exit 1
+          fi
+          docker buildx imagetools create "${args[@]}" "${refs[@]}"
+
+      - name: Inspect manifest
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: docker buildx imagetools inspect "${IMAGE}:${VERSION}"

@@ -1,4 +1,7 @@
-use dcgaimodel::api::{ShadowInferenceService, serve_frozen_v9};
+use dcgaimodel::api::{
+    DEFAULT_HEALTHCHECK_TIMEOUT, DEFAULT_HEALTHCHECK_URL, ShadowInferenceService,
+    healthcheck_exit_code, serve_frozen_v9,
+};
 use dcgaimodel::dataset::DatasetSplitConfig;
 use dcgaimodel::evaluation::{ClassificationMetrics, evaluate_binary_classification};
 use dcgaimodel::generation::{
@@ -65,12 +68,27 @@ fn main() {
         }
         Some("diagnose-external-features") => diagnose_external_features(arguments.collect()),
         Some("serve-shadow-inference") => serve_shadow_inference(arguments.collect()),
-        _ => Err("Usage: dcgaimodel <generate|generate-forward-optional-isolated|promote-forward-optional-benchmark-ready|refeature-v6|audit|oracle-conformance|audit-forward-removals|audit-backward-v10-equivalence|reclassify-conformance|merge-conformance|promote-invariants|train|train-three-way|evaluate-three-way-mutation|evaluate-protocols|run-three-way-experiments|run-binary-three-seed-experiment|run-feature-ablation|audit-challenge-near-duplicates|evaluate-external|preflight-external|diagnose-external-features|serve-shadow-inference> [options]".to_owned()),
+        Some("healthcheck") => healthcheck(arguments.collect()),
+        _ => Err("Usage: dcgaimodel <generate|generate-forward-optional-isolated|promote-forward-optional-benchmark-ready|refeature-v6|audit|oracle-conformance|audit-forward-removals|audit-backward-v10-equivalence|reclassify-conformance|merge-conformance|promote-invariants|train|train-three-way|evaluate-three-way-mutation|evaluate-protocols|run-three-way-experiments|run-binary-three-seed-experiment|run-feature-ablation|audit-challenge-near-duplicates|evaluate-external|preflight-external|diagnose-external-features|serve-shadow-inference|healthcheck> [options]".to_owned()),
     };
     if let Err(error) = result {
         eprintln!("dcgaimodel failed: {error}");
         std::process::exit(2);
     }
+}
+
+/// `dcgaimodel healthcheck [--url URL]`: exits 0 when URL answers HTTP 200 within 3 s, else 1.
+/// Exits directly (instead of returning an error) so Docker sees 1, not the generic CLI code 2.
+fn healthcheck(arguments: Vec<String>) -> Result<(), String> {
+    let url = match arguments.as_slice() {
+        [] => DEFAULT_HEALTHCHECK_URL.to_owned(),
+        [flag, url] if flag == "--url" => url.clone(),
+        _ => {
+            eprintln!("Usage: dcgaimodel healthcheck [--url {DEFAULT_HEALTHCHECK_URL}]");
+            std::process::exit(1);
+        }
+    };
+    std::process::exit(healthcheck_exit_code(&url, DEFAULT_HEALTHCHECK_TIMEOUT));
 }
 
 fn serve_shadow_inference(arguments: Vec<String>) -> Result<(), String> {

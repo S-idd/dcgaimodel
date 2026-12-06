@@ -35,3 +35,4 @@
 
 # Local modernization-extension state.
 /.github/java-upgrade/
+smoke-response.json
