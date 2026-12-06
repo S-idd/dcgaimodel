@@ -226,7 +226,9 @@ jobs:
   merge:
     name: Publish multi-arch image
     needs: [build-push, parity]
-    if: github.event_name != 'pull_request'
+    # parity needs build-pr, which is skipped on push; without a status function GitHub would
+    # skip this job because of that skipped ancestor.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.build-push.result == 'success' && needs.parity.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
