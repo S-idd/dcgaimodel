@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1320" role="img" aria-labelledby="title description">
+  <title id="title">Data contract AI model system design</title>
+  <desc id="description">A contract change enters Spring Boot. The rule engine makes and stores the official compatibility decision. After that, an asynchronous shadow request sends the raw schemas and policy name to Rust, which validates them, extracts 76 features, applies the frozen scaler, runs three small neural networks, and returns per-seed predictions for logging only. A separate band shows the offline training path and current evaluation limits.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1426"/>
+      <stop offset="1" stop-color="#101b33"/>
+    </linearGradient>
+    <linearGradient id="input" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#18324b"/>
+      <stop offset="1" stop-color="#253a58"/>
+    </linearGradient>
+    <marker id="arrowWhite" markerWidth="11" markerHeight="11" refX="8" refY="5.5" orient="auto">
+      <path d="M1 1 L9 5.5 L1 10" fill="none" stroke="#b7c6dc" stroke-width="2"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="11" markerHeight="11" refX="8" refY="5.5" orient="auto">
+      <path d="M1 1 L9 5.5 L1 10" fill="none" stroke="#b8a5ff" stroke-width="2"/>
+    </marker>
+    <style>
+      .title { fill: #f6f9ff; font: 700 52px Arial, Helvetica, sans-serif; }
+      .subtitle { fill: #afbdd3; font: 24px Arial, Helvetica, sans-serif; }
+      .lane { fill: #f5f9ff; font: 700 27px Arial, Helvetica, sans-serif; }
+      .card-title { fill: #f5f9ff; font: 700 25px Arial, Helvetica, sans-serif; }
+      .body { fill: #c3d0e3; font: 21px Arial, Helvetica, sans-serif; }
+      .small { fill: #aabbd4; font: 18px Arial, Helvetica, sans-serif; }
+      .badge { fill: #fff; font: 700 19px Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+      .line { fill: none; stroke: #b7c6dc; stroke-width: 3; marker-end: url(#arrowWhite); }
+      .shadow-line { fill: none; stroke: #b8a5ff; stroke-width: 3; marker-end: url(#arrowPurple); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1320" fill="url(#background)"/>
+  <circle cx="1475" cy="78" r="170" fill="#17355d" opacity=".23"/>
+  <circle cx="55" cy="1255" r="195" fill="#423d78" opacity=".17"/>
+
+  <text x="64" y="86" class="title">How our contract AI model works</text>
+  <text x="65" y="130" class="subtitle">One official decision. Three AI predictions observed afterward.</text>
+
+  <rect x="64" y="175" width="1472" height="116" rx="20" fill="url(#input)" stroke="#57718d" stroke-width="2"/>
+  <circle cx="105" cy="233" r="25" fill="#4e80a9"/>
+  <text x="105" y="234" class="badge">IN</text>
+  <text x="150" y="219" class="card-title">A proposed contract change</text>
+  <text x="150" y="255" class="body">Old JSON schema  +  proposed JSON schema  +  selected policy pack</text>
+
+  <rect x="64" y="326" width="685" height="790" rx="24" fill="#102c38" stroke="#357c86" stroke-width="2"/>
+  <rect x="851" y="326" width="685" height="790" rx="24" fill="#241f42" stroke="#7861c1" stroke-width="2"/>
+  <text x="94" y="372" class="lane">SPRING BOOT · OFFICIAL PATH</text>
+  <text x="881" y="372" class="lane">RUST · AI SHADOW PATH</text>
+
+  <path d="M407 291 L407 404" class="line"/>
+  <rect x="94" y="404" width="625" height="116" rx="18" fill="#174653" stroke="#428997"/>
+  <circle cx="130" cy="442" r="20" fill="#298795"/>
+  <text x="130" y="443" class="badge">1</text>
+  <text x="165" y="449" class="card-title">Compatibility rule engine</text>
+  <text x="126" y="489" class="body">Checks the selected mode and policy rules</text>
+
+  <path d="M407 520 L407 549" class="line"/>
+  <rect x="94" y="549" width="625" height="116" rx="18" fill="#174653" stroke="#428997"/>
+  <circle cx="130" cy="587" r="20" fill="#298795"/>
+  <text x="130" y="588" class="badge">2</text>
+  <text x="165" y="594" class="card-title">Official result is stored</text>
+  <text x="126" y="634" class="body">Status, breaking findings, and warnings</text>
+
+  <path d="M407 665 L407 694" class="line"/>
+  <rect x="94" y="694" width="625" height="116" rx="18" fill="#174653" stroke="#428997"/>
+  <circle cx="130" cy="732" r="20" fill="#298795"/>
+  <text x="130" y="733" class="badge">3</text>
+  <text x="165" y="739" class="card-title">Official decision remains available</text>
+  <text x="126" y="779" class="body">The AI cannot change this result</text>
+
+  <rect x="94" y="866" width="625" height="194" rx="18" fill="#123845" stroke="#356f79" stroke-dasharray="7 6"/>
+  <text x="126" y="908" class="card-title">Shadow dispatch is bounded</text>
+  <text x="126" y="944" class="body">Runs asynchronously after the stored result</text>
+  <text x="126" y="979" class="body">Timeout or failure: log it and continue</text>
+  <text x="126" y="1030" class="small">Default: disabled until explicitly enabled</text>
+
+  <path d="M719 607 L816 607 L816 462 L866 462" fill="none" stroke="#b8a5ff" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arrowPurple)"/>
+  <rect x="751" y="635" width="99" height="57" rx="12" fill="#372b64" stroke="#9078cf"/>
+  <text x="800" y="658" class="small" text-anchor="middle">async</text>
+  <text x="800" y="680" class="small" text-anchor="middle">HTTP</text>
+
+  <rect x="881" y="404" width="625" height="116" rx="18" fill="#332b59" stroke="#8f78d4"/>
+  <circle cx="917" cy="442" r="20" fill="#7a65bf"/>
+  <text x="917" y="443" class="badge">4</text>
+  <text x="952" y="449" class="card-title">Raw schemas and policy arrive</text>
+  <text x="913" y="489" class="body">POST /v1/shadow/predict</text>
+
+  <path d="M1194 520 L1194 549" class="shadow-line"/>
+  <rect x="881" y="549" width="625" height="116" rx="18" fill="#332b59" stroke="#8f78d4"/>
+  <circle cx="917" cy="587" r="20" fill="#7a65bf"/>
+  <text x="917" y="588" class="badge">5</text>
+  <text x="952" y="594" class="card-title">Validate the request</text>
+  <text x="913" y="634" class="body">Reject invalid schemas or unknown policy packs</text>
+
+  <path d="M1194 665 L1194 694" class="shadow-line"/>
+  <rect x="881" y="694" width="625" height="116" rx="18" fill="#332b59" stroke="#8f78d4"/>
+  <circle cx="917" cy="732" r="20" fill="#7a65bf"/>
+  <text x="917" y="733" class="badge">6</text>
+  <text x="952" y="739" class="card-title">Extract 76 measurable features</text>
+  <text x="913" y="779" class="body">Changes in fields, types, constraints, policy</text>
+
+  <path d="M1194 810 L1194 839" class="shadow-line"/>
+  <rect x="881" y="839" width="625" height="116" rx="18" fill="#332b59" stroke="#8f78d4"/>
+  <circle cx="917" cy="877" r="20" fill="#7a65bf"/>
+  <text x="917" y="878" class="badge">7</text>
+  <text x="952" y="884" class="card-title">Scale, then run three frozen models</text>
+  <text x="913" y="924" class="body">76 → 12 → 6 → 3; 1,023 parameters each</text>
+
+  <path d="M1194 955 L1194 984" class="shadow-line"/>
+  <rect x="881" y="984" width="625" height="116" rx="18" fill="#332b59" stroke="#8f78d4"/>
+  <circle cx="917" cy="1022" r="20" fill="#7a65bf"/>
+  <text x="917" y="1023" class="badge">8</text>
+  <text x="952" y="1029" class="card-title">Log all three predictions</text>
+  <text x="913" y="1069" class="body">Three labels, probabilities, agreement flag</text>
+
+  <rect x="64" y="1150" width="1472" height="102" rx="20" fill="#1a2d48" stroke="#455e7d"/>
+  <text x="96" y="1192" class="card-title">How the models learned</text>
+  <text x="96" y="1229" class="body">68,820 generated labeled examples → 76 features → three training seeds → frozen weights and scaler</text>
+  <text x="64" y="1294" class="small">Scope: frozen V9 models were trained for BACKWARD checks. Real-world generalization remains unproven.</text>
+</svg>
