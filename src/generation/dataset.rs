@@ -13,6 +13,7 @@ use crate::models::{
     OracleCompatibilityMode, OracleInvariantPromotionManifest, PreparedDcgDataset,
     PreparedDcgRecord,
 };
+use crate::utils::sha256_hex;
 use parquet::file::reader::{FileReader, SerializedFileReader};
 use parquet::record::RowAccessor;
 use serde_json::Value;
@@ -1381,14 +1382,14 @@ pub fn canonical_pair_fingerprint_for_mode(
         mode.as_str(),
         oracle_jar_sha256,
     );
-    Ok(format!("{:x}", Sha256::digest(payload.as_bytes())))
+    Ok(sha256_hex(payload.as_bytes()))
 }
 
 fn file_sha256(path: &Path) -> Result<String, GeneratorError> {
     let contents = std::fs::read(path).map_err(|error| GeneratorError::Io {
         message: error.to_string(),
     })?;
-    Ok(format!("{:x}", Sha256::digest(contents)))
+    Ok(sha256_hex(contents))
 }
 
 fn single_value<'a>(values: &'a BTreeSet<&'a str>) -> Option<&'a str> {

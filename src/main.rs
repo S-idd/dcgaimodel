@@ -26,7 +26,7 @@ use dcgaimodel::models::{
 use dcgaimodel::nn::Sgd;
 use dcgaimodel::prediction::PredictionKind;
 use dcgaimodel::training::TrainingConfig;
-use sha2::{Digest, Sha256};
+use dcgaimodel::utils::sha256_hex;
 use std::collections::{BTreeMap, BTreeSet};
 use std::env;
 use std::fs;
@@ -1034,7 +1034,7 @@ fn promote_forward_optional_benchmark_ready(arguments: Vec<String>) -> Result<()
         "input_corpus": input,
         "input_corpus_sha256": sha256_file(&input)?,
         "isolation_report": isolation_report,
-        "isolation_report_sha256": format!("{:x}", Sha256::digest(&isolation_bytes)),
+        "isolation_report_sha256": sha256_hex(&isolation_bytes),
         "frozen_identity": {
             "oracle_jar_sha256": TRACK_JAR_SHA256,
             "policy_packs_sha256": PINNED_POLICY_SHA256,
@@ -1628,7 +1628,7 @@ fn run_feature_ablation(arguments: Vec<String>) -> Result<(), String> {
             "records": dataset.len(),
             "benchmark_ready": dataset.benchmark_ready(),
             "reference_full_model_report_path": reference_report.display().to_string(),
-            "reference_full_model_report_sha256": format!("{:x}", Sha256::digest(&reference_bytes))
+            "reference_full_model_report_sha256": sha256_hex(&reference_bytes)
         },
         "target": "binary_breaking",
         "class_order": ["non_breaking", "breaking"],
@@ -1828,7 +1828,7 @@ fn sha256_file(path: &Path) -> Result<String, String> {
             path.to_string_lossy()
         )
     })?;
-    Ok(format!("{:x}", Sha256::digest(contents)))
+    Ok(sha256_hex(contents))
 }
 
 fn audit(arguments: Vec<String>) -> Result<(), String> {

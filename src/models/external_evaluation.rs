@@ -17,9 +17,9 @@ use crate::generation::{
     canonical_pair_fingerprint,
 };
 use crate::linalg::Vector;
+use crate::utils::sha256_hex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -1743,7 +1743,7 @@ fn sha256_file(path: &Path) -> Result<String, String> {
 }
 
 fn sha256_bytes(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    sha256_hex(bytes)
 }
 
 #[derive(Debug, Clone, Default)]
