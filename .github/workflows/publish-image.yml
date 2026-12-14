@@ -24,6 +24,7 @@ on:
       - "data/experiments/v9-multiclass-cpu-100e/models/**"
       - "data/external/kubernetes-openapi-v1/scored-accepted-v1/**"
       - "scripts/ci/**"
+      - "contracts/**"
       - ".github/workflows/publish-image.yml"
   push:
     branches:
